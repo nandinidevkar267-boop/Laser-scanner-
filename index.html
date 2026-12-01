@@ -1,0 +1,101 @@
+<!DOCT<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Laser Area Scanner</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #121212; color: white; margin: 0; padding: 15px; }
+        video, canvas { width: 100%; max-width: 400px; border: 2px solid #ff4444; border-radius: 10px; }
+        .result-box { background: #222; padding: 15px; border-radius: 10px; margin-top: 15px; }
+        h2 { color: #ff4444; margin: 5px 0; }
+        input { width: 80%; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+    <h3>🔴 Red Laser Area Scanner</h3>
+    <video id="video" autoplay playsinline style="display:none;"></video>
+    <canvas id="canvas"></canvas>
+
+    <div class="result-box">
+        <p>अंदाजे त्रिज्या (Radius): <b id="radius">0</b> mm</p>
+        <h2>Area: <span id="area">0</span> mm²</h2>
+        <hr style="border-color: #444;">
+        <label>कॅलिब्रेशन (अंतरानुसार अ‍ॅडजस्ट करा):</label><br>
+        <input type="range" id="calibration" min="1" max="50" value="10">
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const radiusText = document.getElementById('radius');
+        const areaText = document.getElementById('area');
+        const calibration = document.getElementById('calibration');
+
+        // मोबाईलचा मागचा कॅमेरा सुरू करणे
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+            .then(stream => {
+                video.srcObject = stream;
+                video.play();
+                requestAnimationFrame(processFrame);
+            })
+            .catch(err => alert("कॅमेरा सुरू करता आला नाही: " + err));
+
+        function processFrame() {
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                let frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                let data = frame.data;
+                let redPixels = 0;
+
+                // लाल रंग ओळखणे (Red > 200, Green < 100, Blue < 100)
+                for (let i = 0; i < data.length; i += 4) {
+                    let r = data[i];
+                    let g = data[i + 1];
+                    let b = data[i + 2];
+
+                    if (r > 200 && g < 100 && b < 100) {
+                        redPixels++;
+                        // ओळखलेला भाग हिरवा दाखवणे जेणेकरून युजरला दिसेल
+                        data[i] = 0; data[i + 1] = 255; data[i + 2] = 0;
+                    }
+                }
+                ctx.putImageData(frame, 0, 0);
+
+                // पिक्सेलवरून एरिया आणि त्रिज्या काढणे
+                let scaleFactor = calibration.value / 100; // कॅलिब्रेशन गुणांक
+                let areaMM = (redPixels * scaleFactor).toFixed(2);
+                let radiusMM = Math.sqrt(areaMM / Math.PI).toFixed(2);
+
+                areaText.innerText = areaMM;
+                radiusText.innerText = radiusMM;
+            }
+            requestAnimationFrame(processFrame);
+        }
+    </script>
+</body>
+</html>
+YPE html>
+YPE html>
+YPE html>
+YPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snake</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <script src="render.js"></script><!-- defines canvas, ctx, draw() -->
+  <script src="input.js"></script><!-- attaches keyboard + touch listeners -->
+  <script src="game.js"></script> <!-- state, loop, boot -->
+
+</body>
+</html>
