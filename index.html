@@ -1,3 +1,88 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Laser Scanner</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #121212; color: white; margin: 0; padding: 15px; }
+        video, canvas { width: 100%; max-width: 400px; border: 2px solid #ff4444; border-radius: 10px; }
+        .result-box { background: #222; padding: 15px; border-radius: 10px; margin-top: 15px; }
+        h2 { color: #ff4444; margin: 8px 0; }
+        .metrics { display: flex; justify-content: space-around; margin-bottom: 10px; }
+        input { width: 80%; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+    <h3>🔴 Red Laser Scanner</h3>
+    <video id="video" autoplay playsinline style="display:none;"></video>
+    <canvas id="canvas"></canvas>
+
+    <div class="result-box">
+        <div class="metrics">
+            <div>व्यास (Diameter)<br><b style="font-size: 1.2em; color: #4caf50;" id="diameter">0.00</b> mm</div>
+            <div>त्रिज्या (Radius)<br><b style="font-size: 1.2em;" id="radius">0.00</b> mm</div>
+        </div>
+        <h2>Area: <span id="area">0.00</span> mm²</h2>
+        <hr style="border-color: #444;">
+        <label>कॅलिब्रेशन (अंतरानुसार अ‍ॅडजस्ट करा):</label><br>
+        <input type="range" id="calibration" min="1" max="50" value="10">
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const diameterText = document.getElementById('diameter');
+        const radiusText = document.getElementById('radius');
+        const areaText = document.getElementById('area');
+        const calibration = document.getElementById('calibration');
+
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+            .then(stream => {
+                video.srcObject = stream;
+                video.play();
+                requestAnimationFrame(processFrame);
+            })
+            .catch(err => alert("कॅमेरा सुरू करता आला नाही: " + err));
+
+        function processFrame() {
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                let frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                let data = frame.data;
+                let redPixels = 0;
+
+                for (let i = 0; i < data.length; i += 4) {
+                    let r = data[i];
+                    let g = data[i + 1];
+                    let b = data[i + 2];
+
+                    if (r > 200 && g < 100 && b < 100) {
+                        redPixels++;
+                        data[i] = 0; data[i + 1] = 255; data[i + 2] = 0;
+                    }
+                }
+                ctx.putImageData(frame, 0, 0);
+
+                let scaleFactor = calibration.value / 100;
+                let areaMM = (redPixels * scaleFactor);
+                let radiusMM = Math.sqrt(areaMM / Math.PI);
+                let diameterMM = radiusMM * 2;
+
+                areaText.innerText = areaMM.toFixed(2);
+                radiusText.innerText = radiusMM.toFixed(2);
+                diameterText.innerText = diameterMM.toFixed(2);
+            }
+            requestAnimationFrame(processFrame);
+        }
+    </script>
+</body>
+    </html>
 <!DOCT<!DOCTYPE html>
 <html lang="mr">
 <head>
